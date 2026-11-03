@@ -4,8 +4,8 @@ import io.onfhir.spark.{FhirApiSource, FhirPagination, FhirPaginationMethods, Sp
 import org.apache.spark.sql.SparkSession
 import srdc.stage.config.{AppConfig, CommandLineArgumentParser}
 import org.slf4j.{Logger, LoggerFactory}
-import srdc.stage.jobs.{BaseExtraction, BundleExtraction, FullExtraction, ObservationExtraction, SurveyExtraction}
-import srdc.stage.rdf.{DatasetStats, MetadataUserInput, SharedMetadata}
+import srdc.stage.jobs.{AbacusObservationExtraction, AbacusSurveyExtraction, BaseExtraction, BundleExtraction, FullExtraction, ObservationExtraction, SurveyExtraction}
+import srdc.stage.rdf.{DatasetStats, MetadataUserInput, MetadataWriter, SharedMetadata}
 
 /**
  * Factory object responsible for bootstrapping the application.
@@ -63,7 +63,8 @@ object DataExtractionCLI {
 
     if (sparkJobs.isEmpty) {
       logger.error("A FHIR server is configured but no job type was given. " +
-        "Pass --job (or set jobType in application.conf) with one or more of: survey, observation, full, bundle.")
+        "Pass --job (or set jobType in application.conf) with one or more of: survey, observation, " +
+        "abacus_survey, abacus_observation, full, bundle.")
       System.exit(1)
     }
 
@@ -104,16 +105,22 @@ object DataExtractionCLI {
       logger.info(s"Extracting features from FHIR for module: $jobName")
       val jobMetadata = MetadataUserInput.load(config, jobName, shared)
       if (shared.isEmpty) shared = Some(SharedMetadata(jobMetadata.catalog, jobMetadata.organizations))
-      jobName match {
-        case "survey" =>
-          Some((SurveyExtraction, SurveyExtraction.extractDataAndStats(config, jobMetadata), jobMetadata))
-        case "observation" =>
-          Some((ObservationExtraction, ObservationExtraction.extractDataAndStats(config, jobMetadata), jobMetadata))
-        case "full" =>
-          Some((FullExtraction, FullExtraction.extractDataAndStats(config, jobMetadata), jobMetadata))
+      val jobObject: Option[BaseExtraction] = jobName match {
+        case "survey" => Some(SurveyExtraction)
+        case "observation" => Some(ObservationExtraction)
+        case "abacus_survey" => Some(AbacusSurveyExtraction)
+        case "abacus_observation" => Some(AbacusObservationExtraction)
+        case "full" => Some(FullExtraction)
         case unknown =>
           logger.warn(s"Unknown module skipped: $unknown")
           None
+      }
+      // A job publishes one dataset, or several (abacus_observation: one per observation category),
+      // each with its own output folder and metadata.
+      jobObject.toSeq.flatMap { job =>
+        job.extractDatasets(config, jobMetadata).map { case (dataDf, stats, subFolder, datasetMetadata) =>
+          (job, (dataDf, stats, subFolder), datasetMetadata)
+        }
       }
     }
 
@@ -129,19 +136,44 @@ object DataExtractionCLI {
     logger.info("Proceeding to metadata generation and FDP validation...")
     var currentCatalogUri: Option[String] = None
 
+    // A job publishing several data dictionaries (abacus_*: one per observation category / questionnaire) gets one
+    // Dataset and Distribution: its first part creates them with the job's totals, every further part attaches its
+    // CSVW to that Dataset. With an existing Dataset given, every part attaches to it.
+    var currentJob: Option[BaseExtraction] = None
+    var jobDatasetUri: Option[String] = None
+
     extractions.foreach { case (jobObject, (dataDf, jobStats, subFolder), jobMetadata) =>
       logger.info(s"--- Finalizing and Validating Module: $subFolder ---")
 
+      val jobParts = extractions.filter(_._1 eq jobObject).map(_._2._2).toSeq
+      val firstOfJob = !currentJob.exists(_ eq jobObject)
+      val severalParts = jobParts.size > 1 && !jobMetadata.dataset.existing.contains(true)
+
+      val (partMetadata, partStats) =
+        if (!severalParts) (jobMetadata, jobStats)
+        else if (firstOfJob) {
+          val totals = DatasetStats.mergeGlobal(jobParts)
+          (jobMetadata, jobStats.copy(recordCount = totals.recordCount, uniquePatients = totals.uniquePatients,
+            minAge = totals.minAge, maxAge = totals.maxAge, startDate = totals.startDate, endDate = totals.endDate,
+            codingSystems = totals.codingSystems))
+        } else {
+          (jobMetadata.copy(dataset = jobMetadata.dataset.copy(existing = Some(true), uri = jobDatasetUri)), jobStats)
+        }
+
       val catalogUri = jobObject.exportResultsWithState(
         config,
-        jobMetadata,
+        partMetadata,
         dataDf,
-        jobStats,
+        partStats,
         globalStats,
         subFolder,
         currentCatalogUri
       )
 
+      if (firstOfJob) {
+        currentJob = Some(jobObject)
+        jobDatasetUri = MetadataWriter.lastDatasetUri
+      }
       currentCatalogUri = Some(catalogUri)
     }
 
@@ -174,6 +206,8 @@ object DataExtractionCLI {
       val jobObject: BaseExtraction = jobName match {
         case "survey"      => SurveyExtraction
         case "observation" => ObservationExtraction
+        case "abacus_survey" => AbacusSurveyExtraction
+        case "abacus_observation" => AbacusObservationExtraction
         // "" = generic metadata-only pass; all modules behave identically
         // without FHIR (exportResultsNoFhir is shared), so any object works.
         case "full" | ""   => FullExtraction

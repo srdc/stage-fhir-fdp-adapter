@@ -37,8 +37,33 @@ case class DatasetStats(
                          columnToVocabId: Map[String, String] = Map.empty,
                          startDate: Option[String] = None,
                          endDate: Option[String] = None,
-                         codingSystems: Seq[String] = Seq.empty
+                         codingSystems: Seq[String] = Seq.empty,
+                         // Descriptions for the dataset's own columns; columns without one get a generic text.
+                         columnDescriptions: Map[String, String] = Map.empty,
+                         // Extra CSVW tables, one per questionnaire / observation type (abacus_* jobs).
+                         dictionaries: Seq[CodeDictionary] = Seq.empty,
+                         // CSVW TableGroup title; "Cohort Data Schema" when not set (abacus_* jobs name it after the dataset).
+                         csvwTitle: Option[String] = None,
+                         // csvw:url of the CSVW's table; the distribution's access URL when not set.
+                         csvwUrl: Option[String] = None
                        )
+
+/**
+ * One questionnaire or observation type: a CSVW table whose columns are the codes that can appear in the
+ * dataset's code column (question_code / observation_code).
+ */
+case class CodeDictionary(title: String, description: String, entries: Seq[DictionaryEntry])
+
+/** One code of a CodeDictionary, written as a CSVW column. valueSetId names a key of DatasetStats.vocabularies. */
+case class DictionaryEntry(
+                            code: String,
+                            title: String,
+                            description: String,
+                            datatype: String,
+                            unit: Option[String] = None,
+                            propertyUrl: Option[String] = None,
+                            valueSetId: Option[String] = None
+                          )
 
 object DatasetStats {
   def mergeGlobal(statsList: Seq[DatasetStats]): DatasetStats = {
@@ -75,6 +100,9 @@ object DatasetStats {
  * 3. Persisting the generated Turtle (TTL) files to the local file system.
  */
 object MetadataWriter {
+
+  /** URI of the Dataset the last exportResults call created or attached to (jobs publishing several CSVWs). */
+  @volatile var lastDatasetUri: Option[String] = None
 
   private val logger = LoggerFactory.getLogger(getClass)
 
@@ -343,6 +371,7 @@ object MetadataWriter {
         )
       }
       logger.info("Existing Dataset mode: attaching a Data Dictionary to {}", datasetUri)
+      lastDatasetUri = Some(datasetUri)
 
       val csvwSubject = if (isFdpMode) "" else s"urn:uuid:${UUID.randomUUID()}"
       val dictionaryModel = if (isFhirConfigured) {
@@ -428,6 +457,8 @@ object MetadataWriter {
     saveLocalFile(outputDir, "Dataset", createDatasetModel(meta, jobStats, finalCatalogUri, finalDatasetUri,
       runMode, registry, variablesUri = localVariablesUri, structuredData = structuredData,
       distributionUri = localDistributionUri))
+
+    lastDatasetUri = Some(finalDatasetUri)
 
     // 3. Main Distribution
     logger.info("Preparing Distribution (Linking to Parent Dataset: {})...", finalDatasetUri)
@@ -933,7 +964,7 @@ object MetadataWriter {
 
     val tableGroup = createSubject(m, subjectUri)
       .addProperty(RDF.`type`, CSVW.TableGroup)
-      .addProperty(DCTerms.title, m.createLiteral("Cohort Data Schema", "en"))
+      .addProperty(DCTerms.title, m.createLiteral(stats.csvwTitle.getOrElse("Cohort Data Schema"), "en"))
       .addProperty(DCTerms.description, m.createLiteral("CSVW schema describing the flattened cohort dataset.", "en"))
 
     if (parentUri.nonEmpty) {
@@ -945,7 +976,7 @@ object MetadataWriter {
       .addProperty(DCTerms.title, m.createLiteral("Tabular Data", "en"))
 
     // csvw:url is 0..1. It points at the CSV the schema describes, so it takes the distribution's access URL. Omitted when none is configured, rather than emitting a placeholder.
-    csvUrl.map(_.trim).filter(u => u.nonEmpty && isAbsoluteIri(u))
+    stats.csvwUrl.orElse(csvUrl).map(_.trim).filter(u => u.nonEmpty && isAbsoluteIri(u))
       .foreach(u => table.addProperty(m.createProperty(CSVW.NS + "url"), m.createResource(u)))
 
     tableGroup.addProperty(CSVW.table, table)
@@ -958,7 +989,8 @@ object MetadataWriter {
 
       col.addProperty(CSVW.name, m.createTypedLiteral(sanitizedName, XSDDatatype.XSDstring))
       col.addProperty(CSVW.titles, m.createLiteral(colName, "en"))
-      col.addProperty(DCTerms.description, m.createLiteral(s"Data values for $colName", "en"))
+      col.addProperty(DCTerms.description,
+        m.createLiteral(stats.columnDescriptions.getOrElse(colName, s"Data values for $colName"), "en"))
 
       if (stats.columnToVocabId.contains(colName)) {
         val shortId = stats.columnToVocabId(colName)
@@ -977,6 +1009,8 @@ object MetadataWriter {
 
       table.addProperty(CSVW.column, col)
     }
+
+    // The codes of the dataset's code column (abacus_* jobs) are described in the SKOS vocabularies, not as tables.
     m
   }
 
@@ -1000,6 +1034,33 @@ object MetadataWriter {
           .addProperty(SKOS.notation, code)
           .addProperty(SKOS.prefLabel, m.createLiteral(display, "en"))
         scheme.addProperty(SKOS.hasTopConcept, concept)
+      }
+    }
+
+    // Code details (abacus_* jobs): each code of the dataset's code column gets its description, datatype, unit,
+    // standard concept and value set; each questionnaire / observation type becomes a collection of its codes.
+    val qudtUnit = m.createProperty("http://qudt.org/schema/qudt/unit")
+    val codeSchemes = stats.columnToVocabId.values.toSeq.distinct.filter(stats.vocabularies.contains)
+    stats.dictionaries.filter(_.entries.nonEmpty).foreach { dictionary =>
+      val members = dictionary.entries.flatMap { entry =>
+        codeSchemes.find(id => stats.vocabularies(id).contains(entry.code)).map { id =>
+          val concept = m.createResource(s"$vocabBase/$id/${entry.code}")
+            .addProperty(SKOS.definition, m.createLiteral(entry.description, "en"))
+            .addProperty(CSVW.datatype, m.createTypedLiteral(entry.datatype, XSDDatatype.XSDstring))
+          entry.unit.filter(_.nonEmpty).foreach(u => concept.addProperty(qudtUnit, u))
+          entry.propertyUrl.filter(_.nonEmpty).foreach(u => concept.addProperty(SKOS.exactMatch, m.createResource(u)))
+          entry.valueSetId.filter(stats.vocabularies.contains)
+            .foreach(vs => concept.addProperty(RDFS.seeAlso, m.createResource(s"$vocabBase/$vs")))
+          id -> concept
+        }
+      }
+      members.headOption.foreach { case (schemeId, _) =>
+        val key = dictionary.title.toLowerCase.replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "")
+        val collection = m.createResource(s"$vocabBase/$schemeId/group/$key")
+          .addProperty(RDF.`type`, SKOS.Collection)
+          .addProperty(SKOS.prefLabel, m.createLiteral(dictionary.title, "en"))
+          .addProperty(SKOS.definition, m.createLiteral(dictionary.description, "en"))
+        members.foreach { case (_, concept) => collection.addProperty(SKOS.member, concept) }
       }
     }
     m

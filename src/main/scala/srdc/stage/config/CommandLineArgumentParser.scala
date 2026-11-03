@@ -53,7 +53,8 @@ object CommandLineArgumentParser {
         // Job Control
         opt[String]('j', "job")
           .action((x, c) => c.copy(jobType = x))
-          .text("Job type(s) to run, comma-separated: 'survey', 'observation', 'full'. " +
+          .text("Job type(s) to run, comma-separated: 'survey', 'observation', 'abacus_survey', " +
+            "'abacus_observation' (one dataset per observation category), 'full'. " +
             "Optional when no FHIR server is configured (pass --job \"\" to override the " +
             "application.conf default): jobs then only select job-suffixed workbook sheets."),
 

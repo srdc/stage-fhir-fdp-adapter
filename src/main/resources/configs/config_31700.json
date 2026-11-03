@@ -1,0 +1,543 @@
+{
+  "organizations": [
+    {
+      "id": "SRDC",
+      "name": "SRDC Software Research & Development and Consultancy Corp.",
+      "iri": "https://www.srdc.com.tr",
+      "type": "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/publisher-type/private-company",
+      "contactPoint": {
+        "page": "https://www.srdc.com.tr/contact/",
+        "email": "info@srdc.com.tr"
+      },
+      "homepage": "https://www.srdc.com.tr/en/",
+      "note": "SRDC maintains and publishes the STAGE metadata; it is provided without warranties of any kind.",
+      "trusted": true
+    }
+  ],
+  "catalog": {
+    "existing": false,
+    "uri": null,
+    "title": "STAGE Participant 31700 Test Catalog",
+    "description": "Catalogue for the 31700 test payloads loaded into FHIR by post-31700-bundle.js.",
+    "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+    "creatorRef": "SRDC",
+    "publisherRef": "SRDC",
+    "geographicalCoverage": [
+      "http://publications.europa.eu/resource/authority/country/TUR"
+    ],
+    "temporalCoverage": {
+      "start": "2010-01-01",
+      "end": "2026-01-01"
+    },
+    "themes": "http://publications.europa.eu/resource/authority/data-theme/HEAL",
+    "licence": "http://creativecommons.org/licenses/by/4.0/",
+    "homepage": "https://www.srdc.com.tr/en/",
+    "language": [
+      "http://publications.europa.eu/resource/authority/language/ENG"
+    ],
+    "modificationDate": "2025-10-10",
+    "releaseDate": "2026-01-01",
+    "rights": "This catalog provides descriptive metadata only. Reuse of metadata is permitted with attribution. Access to and reuse of the referenced health datasets may require authorization and is governed by applicable health data protection, ethical approval, and national legislation."
+  },
+  "jobs": {
+    "survey": {
+      "dataset": {
+        "title": "STAGE 31700 Survey Dataset",
+        "description": "Questionnaire responses of test participant 31700, flattened to pid/code/display/answer/date.",
+        "identifier": "https://www.srdc.com.tr/stage/31700/survey",
+        "version": "1.0.0",
+        "populationCoverage": "Adult (25-44 years), Middle-aged (45-64 years), Elderly (65+ years)",
+        "theme": "http://publications.europa.eu/resource/authority/data-theme/HEAL",
+        "provenance": "Extracted from the FHIR server with the STAGE adapter (survey job); source records are the 31700 test payloads.",
+        "contactPoint": {
+          "page": "https://www.srdc.com.tr/contact/",
+          "email": "info@srdc.com.tr"
+        },
+        "publisherRef": "SRDC",
+        "creatorRef": "SRDC",
+        "hdabRef": "SRDC",
+        "custodianRef": "SRDC",
+        "keyword": [
+          "fhir",
+          "questionnaire responses",
+          "life-space mobility",
+          "stage",
+          "31700"
+        ],
+        "spatial": [
+          "http://publications.europa.eu/resource/authority/country/TUR"
+        ],
+        "healthCategory": "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/healthcategories/EHRS",
+        "datasetType": "http://publications.europa.eu/resource/authority/dataset-type/RELEASE",
+        "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+        "accessRights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+        "healthTheme": "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-theme/LIFECOURSE_HEALTH",
+        "frequency": "http://publications.europa.eu/resource/authority/frequency/BIMONTHLY",
+        "qualityAnnotation": "Data validated against STAGE quality assurance protocols and FHIR conformance requirements.",
+        "conformsTo": "https://www.wikidata.org/entity/Q19597236",
+        "documentation": "https://www.srdc.com.tr/ehealth/",
+        "alternative": "SRDC STAGE FHIR Health Data Repository",
+        "codeValues": [
+          {
+            "scheme": "http://www.wikidata.org/entity/Q45127",
+            "notation": "Y59.0",
+            "label": "Viral Vaccines"
+          },
+          {
+            "scheme": "https://www.wikidata.org/wiki/Q502480",
+            "notation": "8462-4",
+            "label": "Diastolic Blood Pressure"
+          }
+        ],
+        "codingSystem": [
+          "http://www.wikidata.org/entity/Q45127",
+          "https://www.wikidata.org/wiki/Q502480"
+        ],
+        "retentionPeriod": {
+          "start": "2020-01-01",
+          "end": "2030-01-01"
+        },
+        "personalData": [
+          "https://w3id.org/dpv/dpv-pd#Gender",
+          "https://w3id.org/dpv/dpv-pd#Age",
+          "https://w3id.org/dpv/dpv-pd#BirthDate"
+        ],
+        "landingPage": "https://www.srdc.com.tr/en/",
+        "language": "http://publications.europa.eu/resource/authority/language/ENG",
+        "modificationDate": "2025-10-01",
+        "releaseDate": "2025-01-01",
+        "otherIdentifier": [],
+        "qualifiedAttribution": [
+          {
+            "name": "SRDC",
+            "role": "https://standards.iso.org/iso/19115/resources/Codelists/gml/CI_RoleCode.xml#sponsor"
+          }
+        ],
+        "spatialResolution": null,
+        "temporalResolution": "P1Y",
+        "versionNotes": null,
+        "wasGeneratedBy": [
+          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/EHEALTH_APPLICATION",
+          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/OBSERVATIONAL_DATA",
+          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/SURVEILLANCE"
+        ],
+        "purpose": "The data are processed to support clinical research, FHIR-based interoperability, and population-level health analysis.",
+        "legalBasis": "Processing is carried out for scientific research in the public interest under Article 9(2)(j) GDPR, and for secondary use of electronic health data under the European Health Data Space Regulation, on the basis of the STAGE project's ethical approval and data sharing agreements.",
+        "sample": {
+          "accessURL": "https://www.srdc.com.tr/stage/fhir-survey-dataset/sample.csv",
+          "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+          "title": "SRDC STAGE FHIR Samples",
+          "format": "http://publications.europa.eu/resource/authority/file-type/CSV",
+          "description": "Illustrative sample extract of the dataset, provided for documentation and schema inspection.",
+          "availability": "http://publications.europa.eu/resource/authority/planned-availability/AVAILABLE",
+          "license": "http://creativecommons.org/licenses/by/4.0/"
+        },
+        "analytics": {
+          "accessURL": "https://www.srdc.com.tr/stage/fhir-survey-dataset/analytics.pdf",
+          "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+          "title": "SRDC STAGE FHIR Dataset Analytics",
+          "format": "http://publications.europa.eu/resource/authority/file-type/PDF",
+          "description": "Aggregate analytical output derived from the dataset.",
+          "availability": "http://publications.europa.eu/resource/authority/planned-availability/AVAILABLE",
+          "license": "http://creativecommons.org/licenses/by/4.0/"
+        }
+      },
+      "distribution": {
+        "accessURL": "https://www.srdc.com.tr/stage/fhir-survey-dataset/distribution",
+        "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+        "format": "http://publications.europa.eu/resource/authority/file-type/CSV",
+        "title": "Survey CSV distribution (participant 31700)",
+        "description": "The primary FHIR-based dataset distribution provided by SRDC.",
+        "license": "http://creativecommons.org/licenses/by/4.0/",
+        "availability": "http://publications.europa.eu/resource/authority/planned-availability/EXPERIMENTAL",
+        "byteSize": 500000,
+        "checksum": {
+          "algorithm": "https://spdx.org/rdf/terms#checksumAlgorithm_md5",
+          "value": "b931c1fdf1e64022d63859a66cb8f697"
+        },
+        "mediaType": "https://www.iana.org/assignments/media-types/text/csv",
+        "packagingFormat": "http://www.iana.org/assignments/media-types/application/zip",
+        "releaseDate": "2025-01-01",
+        "rights": "Reuse of the data is permitted with attribution.",
+        "spatialResolution": 5000.0,
+        "status": "http://publications.europa.eu/resource/authority/distribution-status/COMPLETED",
+        "temporalResolution": "P1Y",
+        "accessService": null
+      }
+    },
+    "observation": {
+      "dataset": {
+        "title": "STAGE 31700 Observation Dataset",
+        "description": "Observations of test participant 31700 (body metrics, cognitive tests, GPS, falls), flattened to pid/code/display/value/date.",
+        "identifier": "https://www.srdc.com.tr/stage/31700/observation",
+        "version": "1.0.0",
+        "populationCoverage": "Adult (25-44 years), Middle-aged (45-64 years), Elderly (65+ years)",
+        "theme": "http://publications.europa.eu/resource/authority/data-theme/HEAL",
+        "provenance": "Extracted from the FHIR server with the STAGE adapter (observation job); source records are the 31700 test payloads.",
+        "contactPoint": {
+          "page": "https://www.srdc.com.tr/contact/",
+          "email": "info@srdc.com.tr"
+        },
+        "publisherRef": "SRDC",
+        "creatorRef": "SRDC",
+        "hdabRef": "SRDC",
+        "custodianRef": "SRDC",
+        "keyword": [
+          "fhir",
+          "observations",
+          "cognitive tests",
+          "stage",
+          "31700"
+        ],
+        "spatial": [
+          "http://publications.europa.eu/resource/authority/country/TUR"
+        ],
+        "healthCategory": "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/healthcategories/EHRS",
+        "datasetType": "http://publications.europa.eu/resource/authority/dataset-type/RELEASE",
+        "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+        "accessRights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+        "healthTheme": "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-theme/LIFECOURSE_HEALTH",
+        "frequency": "http://publications.europa.eu/resource/authority/frequency/BIMONTHLY",
+        "qualityAnnotation": "Data validated against STAGE quality assurance protocols and FHIR conformance requirements.",
+        "conformsTo": "https://www.wikidata.org/entity/Q19597236",
+        "documentation": "https://www.srdc.com.tr/ehealth/",
+        "alternative": "SRDC STAGE FHIR Health Data Repository",
+        "codeValues": [
+          {
+            "scheme": "http://www.wikidata.org/entity/Q45127",
+            "notation": "Y59.0",
+            "label": "Viral Vaccines"
+          },
+          {
+            "scheme": "https://www.wikidata.org/wiki/Q502480",
+            "notation": "8462-4",
+            "label": "Diastolic Blood Pressure"
+          }
+        ],
+        "codingSystem": [
+          "http://www.wikidata.org/entity/Q45127",
+          "https://www.wikidata.org/wiki/Q502480"
+        ],
+        "retentionPeriod": {
+          "start": "2020-01-01",
+          "end": "2030-01-01"
+        },
+        "personalData": [
+          "https://w3id.org/dpv/dpv-pd#Gender",
+          "https://w3id.org/dpv/dpv-pd#Age",
+          "https://w3id.org/dpv/dpv-pd#BirthDate"
+        ],
+        "landingPage": "https://www.srdc.com.tr/en/",
+        "language": "http://publications.europa.eu/resource/authority/language/ENG",
+        "modificationDate": "2025-10-01",
+        "releaseDate": "2025-01-01",
+        "otherIdentifier": [],
+        "qualifiedAttribution": [
+          {
+            "name": "SRDC",
+            "role": "https://standards.iso.org/iso/19115/resources/Codelists/gml/CI_RoleCode.xml#sponsor"
+          }
+        ],
+        "spatialResolution": null,
+        "temporalResolution": "P1Y",
+        "versionNotes": null,
+        "wasGeneratedBy": [
+          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/EHEALTH_APPLICATION",
+          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/OBSERVATIONAL_DATA",
+          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/SURVEILLANCE"
+        ],
+        "purpose": "The data are processed to support clinical research, FHIR-based interoperability, and population-level health analysis.",
+        "legalBasis": "Processing is carried out for scientific research in the public interest under Article 9(2)(j) GDPR, and for secondary use of electronic health data under the European Health Data Space Regulation, on the basis of the STAGE project's ethical approval and data sharing agreements.",
+        "sample": {
+          "accessURL": "https://www.srdc.com.tr/stage/fhir-survey-dataset/sample.csv",
+          "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+          "title": "SRDC STAGE FHIR Samples",
+          "format": "http://publications.europa.eu/resource/authority/file-type/CSV",
+          "description": "Illustrative sample extract of the dataset, provided for documentation and schema inspection.",
+          "availability": "http://publications.europa.eu/resource/authority/planned-availability/AVAILABLE",
+          "license": "http://creativecommons.org/licenses/by/4.0/"
+        },
+        "analytics": {
+          "accessURL": "https://www.srdc.com.tr/stage/fhir-survey-dataset/analytics.pdf",
+          "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+          "title": "SRDC STAGE FHIR Dataset Analytics",
+          "format": "http://publications.europa.eu/resource/authority/file-type/PDF",
+          "description": "Aggregate analytical output derived from the dataset.",
+          "availability": "http://publications.europa.eu/resource/authority/planned-availability/AVAILABLE",
+          "license": "http://creativecommons.org/licenses/by/4.0/"
+        }
+      },
+      "distribution": {
+        "accessURL": "https://www.srdc.com.tr/stage/fhir-survey-dataset/distribution",
+        "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+        "format": "http://publications.europa.eu/resource/authority/file-type/CSV",
+        "title": "Observation CSV distribution (participant 31700)",
+        "description": "The primary FHIR-based dataset distribution provided by SRDC.",
+        "license": "http://creativecommons.org/licenses/by/4.0/",
+        "availability": "http://publications.europa.eu/resource/authority/planned-availability/EXPERIMENTAL",
+        "byteSize": 500000,
+        "checksum": {
+          "algorithm": "https://spdx.org/rdf/terms#checksumAlgorithm_md5",
+          "value": "b931c1fdf1e64022d63859a66cb8f697"
+        },
+        "mediaType": "https://www.iana.org/assignments/media-types/text/csv",
+        "packagingFormat": "http://www.iana.org/assignments/media-types/application/zip",
+        "releaseDate": "2025-01-01",
+        "rights": "Reuse of the data is permitted with attribution.",
+        "spatialResolution": 5000.0,
+        "status": "http://publications.europa.eu/resource/authority/distribution-status/COMPLETED",
+        "temporalResolution": "P1Y",
+        "accessService": null
+      }
+    },
+    "abacus_survey": {
+      "dataset": {
+        "title": "STAGE 31700 Survey Dataset (Abacus)",
+        "description": "Questionnaire answers of test participant 31700, one answer per row (pid/question_code/question_text/question_answer/date). Each questionnaire has its own CSV and data dictionary (CSVW) under this dataset.",
+        "identifier": "https://www.srdc.com.tr/stage/31700/abacus-survey",
+        "version": "1.0.0",
+        "populationCoverage": "Adult (25-44 years), Middle-aged (45-64 years), Elderly (65+ years)",
+        "theme": "http://publications.europa.eu/resource/authority/data-theme/HEAL",
+        "provenance": "Extracted from the FHIR server with the STAGE adapter (abacus_survey job); source records are the 31700 test payloads.",
+        "contactPoint": {
+          "page": "https://www.srdc.com.tr/contact/",
+          "email": "info@srdc.com.tr"
+        },
+        "publisherRef": "SRDC",
+        "creatorRef": "SRDC",
+        "hdabRef": "SRDC",
+        "custodianRef": "SRDC",
+        "keyword": [
+          "fhir",
+          "questionnaire responses",
+          "life-space mobility",
+          "stage",
+          "31700"
+        ],
+        "spatial": [
+          "http://publications.europa.eu/resource/authority/country/TUR"
+        ],
+        "healthCategory": "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/healthcategories/EHRS",
+        "datasetType": "http://publications.europa.eu/resource/authority/dataset-type/RELEASE",
+        "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+        "accessRights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+        "healthTheme": "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-theme/LIFECOURSE_HEALTH",
+        "frequency": "http://publications.europa.eu/resource/authority/frequency/BIMONTHLY",
+        "qualityAnnotation": "Data validated against STAGE quality assurance protocols and FHIR conformance requirements.",
+        "conformsTo": "https://www.wikidata.org/entity/Q19597236",
+        "documentation": "https://www.srdc.com.tr/ehealth/",
+        "alternative": "SRDC STAGE FHIR Health Data Repository",
+        "codeValues": [
+          {
+            "scheme": "http://www.wikidata.org/entity/Q45127",
+            "notation": "Y59.0",
+            "label": "Viral Vaccines"
+          },
+          {
+            "scheme": "https://www.wikidata.org/wiki/Q502480",
+            "notation": "8462-4",
+            "label": "Diastolic Blood Pressure"
+          }
+        ],
+        "codingSystem": [
+          "http://www.wikidata.org/entity/Q45127",
+          "https://www.wikidata.org/wiki/Q502480"
+        ],
+        "retentionPeriod": {
+          "start": "2020-01-01",
+          "end": "2030-01-01"
+        },
+        "personalData": [
+          "https://w3id.org/dpv/dpv-pd#Gender",
+          "https://w3id.org/dpv/dpv-pd#Age",
+          "https://w3id.org/dpv/dpv-pd#BirthDate"
+        ],
+        "landingPage": "https://www.srdc.com.tr/en/",
+        "language": "http://publications.europa.eu/resource/authority/language/ENG",
+        "modificationDate": "2025-10-01",
+        "releaseDate": "2025-01-01",
+        "otherIdentifier": [],
+        "qualifiedAttribution": [
+          {
+            "name": "SRDC",
+            "role": "https://standards.iso.org/iso/19115/resources/Codelists/gml/CI_RoleCode.xml#sponsor"
+          }
+        ],
+        "spatialResolution": null,
+        "temporalResolution": "P1Y",
+        "versionNotes": null,
+        "wasGeneratedBy": [
+          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/EHEALTH_APPLICATION",
+          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/OBSERVATIONAL_DATA",
+          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/SURVEILLANCE"
+        ],
+        "purpose": "The data are processed to support clinical research, FHIR-based interoperability, and population-level health analysis.",
+        "legalBasis": "Processing is carried out for scientific research in the public interest under Article 9(2)(j) GDPR, and for secondary use of electronic health data under the European Health Data Space Regulation, on the basis of the STAGE project's ethical approval and data sharing agreements.",
+        "sample": {
+          "accessURL": "https://www.srdc.com.tr/stage/fhir-survey-dataset/sample.csv",
+          "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+          "title": "SRDC STAGE FHIR Samples",
+          "format": "http://publications.europa.eu/resource/authority/file-type/CSV",
+          "description": "Illustrative sample extract of the dataset, provided for documentation and schema inspection.",
+          "availability": "http://publications.europa.eu/resource/authority/planned-availability/AVAILABLE",
+          "license": "http://creativecommons.org/licenses/by/4.0/"
+        },
+        "analytics": {
+          "accessURL": "https://www.srdc.com.tr/stage/fhir-survey-dataset/analytics.pdf",
+          "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+          "title": "SRDC STAGE FHIR Dataset Analytics",
+          "format": "http://publications.europa.eu/resource/authority/file-type/PDF",
+          "description": "Aggregate analytical output derived from the dataset.",
+          "availability": "http://publications.europa.eu/resource/authority/planned-availability/AVAILABLE",
+          "license": "http://creativecommons.org/licenses/by/4.0/"
+        }
+      },
+      "distribution": {
+        "accessURL": "https://www.srdc.com.tr/stage/fhir-survey-dataset/abacus/distribution",
+        "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+        "format": "http://publications.europa.eu/resource/authority/file-type/CSV",
+        "title": "Abacus survey CSV distribution (participant 31700)",
+        "description": "The primary FHIR-based dataset distribution provided by SRDC.",
+        "license": "http://creativecommons.org/licenses/by/4.0/",
+        "availability": "http://publications.europa.eu/resource/authority/planned-availability/EXPERIMENTAL",
+        "byteSize": 500000,
+        "checksum": {
+          "algorithm": "https://spdx.org/rdf/terms#checksumAlgorithm_md5",
+          "value": "b931c1fdf1e64022d63859a66cb8f697"
+        },
+        "mediaType": "https://www.iana.org/assignments/media-types/text/csv",
+        "packagingFormat": "http://www.iana.org/assignments/media-types/application/zip",
+        "releaseDate": "2025-01-01",
+        "rights": "Reuse of the data is permitted with attribution.",
+        "spatialResolution": 5000.0,
+        "status": "http://publications.europa.eu/resource/authority/distribution-status/COMPLETED",
+        "temporalResolution": "P1Y",
+        "accessService": null
+      }
+    },
+    "abacus_observation": {
+      "dataset": {
+        "title": "STAGE 31700 Observation Dataset (Abacus)",
+        "description": "Observations of test participant 31700 recorded by the STAGE apps. Each observation category (body metrics, daily routine, fall reports, GPS and each cognitive test) has its own CSV and data dictionary (CSVW) under this dataset.",
+        "identifier": "https://www.srdc.com.tr/stage/31700/abacus-observation",
+        "version": "1.0.0",
+        "populationCoverage": "Adult (25-44 years), Middle-aged (45-64 years), Elderly (65+ years)",
+        "theme": "http://publications.europa.eu/resource/authority/data-theme/HEAL",
+        "provenance": "Extracted from the FHIR server with the STAGE adapter (abacus_observation job); source records are the 31700 test payloads.",
+        "contactPoint": {
+          "page": "https://www.srdc.com.tr/contact/",
+          "email": "info@srdc.com.tr"
+        },
+        "publisherRef": "SRDC",
+        "creatorRef": "SRDC",
+        "hdabRef": "SRDC",
+        "custodianRef": "SRDC",
+        "keyword": [
+          "fhir",
+          "observations",
+          "stage",
+          "31700"
+        ],
+        "spatial": [
+          "http://publications.europa.eu/resource/authority/country/TUR"
+        ],
+        "healthCategory": "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/healthcategories/EHRS",
+        "datasetType": "http://publications.europa.eu/resource/authority/dataset-type/RELEASE",
+        "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+        "accessRights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+        "healthTheme": "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-theme/LIFECOURSE_HEALTH",
+        "frequency": "http://publications.europa.eu/resource/authority/frequency/BIMONTHLY",
+        "qualityAnnotation": "Data validated against STAGE quality assurance protocols and FHIR conformance requirements.",
+        "conformsTo": "https://www.wikidata.org/entity/Q19597236",
+        "documentation": "https://www.srdc.com.tr/ehealth/",
+        "alternative": "SRDC STAGE FHIR Health Data Repository",
+        "codeValues": [
+          {
+            "scheme": "http://www.wikidata.org/entity/Q45127",
+            "notation": "Y59.0",
+            "label": "Viral Vaccines"
+          },
+          {
+            "scheme": "https://www.wikidata.org/wiki/Q502480",
+            "notation": "8462-4",
+            "label": "Diastolic Blood Pressure"
+          }
+        ],
+        "codingSystem": [
+          "http://www.wikidata.org/entity/Q45127",
+          "https://www.wikidata.org/wiki/Q502480"
+        ],
+        "retentionPeriod": {
+          "start": "2020-01-01",
+          "end": "2030-01-01"
+        },
+        "personalData": [
+          "https://w3id.org/dpv/dpv-pd#Gender",
+          "https://w3id.org/dpv/dpv-pd#Age",
+          "https://w3id.org/dpv/dpv-pd#BirthDate"
+        ],
+        "landingPage": "https://www.srdc.com.tr/en/",
+        "language": "http://publications.europa.eu/resource/authority/language/ENG",
+        "modificationDate": "2025-10-01",
+        "releaseDate": "2025-01-01",
+        "otherIdentifier": [],
+        "qualifiedAttribution": [
+          {
+            "name": "SRDC",
+            "role": "https://standards.iso.org/iso/19115/resources/Codelists/gml/CI_RoleCode.xml#sponsor"
+          }
+        ],
+        "spatialResolution": null,
+        "temporalResolution": "P1Y",
+        "versionNotes": null,
+        "wasGeneratedBy": [
+          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/EHEALTH_APPLICATION",
+          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/OBSERVATIONAL_DATA",
+          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/SURVEILLANCE"
+        ],
+        "purpose": "The data are processed to support clinical research, FHIR-based interoperability, and population-level health analysis.",
+        "legalBasis": "Processing is carried out for scientific research in the public interest under Article 9(2)(j) GDPR, and for secondary use of electronic health data under the European Health Data Space Regulation, on the basis of the STAGE project's ethical approval and data sharing agreements.",
+        "sample": {
+          "accessURL": "https://www.srdc.com.tr/stage/fhir-observation-dataset/sample.csv",
+          "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+          "title": "SRDC STAGE FHIR Samples",
+          "format": "http://publications.europa.eu/resource/authority/file-type/CSV",
+          "description": "Illustrative sample extract of the dataset, provided for documentation and schema inspection.",
+          "availability": "http://publications.europa.eu/resource/authority/planned-availability/AVAILABLE",
+          "license": "http://creativecommons.org/licenses/by/4.0/"
+        },
+        "analytics": {
+          "accessURL": "https://www.srdc.com.tr/stage/fhir-observation-dataset/analytics.pdf",
+          "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+          "title": "SRDC STAGE FHIR Dataset Analytics",
+          "format": "http://publications.europa.eu/resource/authority/file-type/PDF",
+          "description": "Aggregate analytical output derived from the dataset.",
+          "availability": "http://publications.europa.eu/resource/authority/planned-availability/AVAILABLE",
+          "license": "http://creativecommons.org/licenses/by/4.0/"
+        }
+      },
+      "distribution": {
+        "accessURL": "https://www.srdc.com.tr/stage/fhir-observation-dataset/abacus/distribution",
+        "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
+        "format": "http://publications.europa.eu/resource/authority/file-type/CSV",
+        "title": "Abacus observation CSV distribution (participant 31700)",
+        "description": "The primary FHIR-based dataset distribution provided by SRDC.",
+        "license": "http://creativecommons.org/licenses/by/4.0/",
+        "availability": "http://publications.europa.eu/resource/authority/planned-availability/EXPERIMENTAL",
+        "byteSize": 500000,
+        "checksum": {
+          "algorithm": "https://spdx.org/rdf/terms#checksumAlgorithm_md5",
+          "value": "b931c1fdf1e64022d63859a66cb8f697"
+        },
+        "mediaType": "https://www.iana.org/assignments/media-types/text/csv",
+        "packagingFormat": "http://www.iana.org/assignments/media-types/application/zip",
+        "releaseDate": "2025-01-01",
+        "rights": "Reuse of the data is permitted with attribution.",
+        "spatialResolution": 5000.0,
+        "status": "http://publications.europa.eu/resource/authority/distribution-status/COMPLETED",
+        "temporalResolution": "P1Y",
+        "accessService": null
+      }
+    }
+  }
+}

@@ -17,6 +17,15 @@ abstract class BaseExtraction {
 
   def extractDataAndStats(appConfig: AppConfig, staticMetadata: MetadataUserInput)(implicit spark: SparkSession, sparkOnFhir: SparkOnFhir): (DataFrame, DatasetStats, String)
 
+  /**
+   * Datasets the job publishes, as (data, stats, output sub folder, metadata). One by default; a job may split
+   * its data into several datasets, each with its own folder, CSVW and metadata.
+   */
+  def extractDatasets(appConfig: AppConfig, staticMetadata: MetadataUserInput)(implicit spark: SparkSession, sparkOnFhir: SparkOnFhir): Seq[(DataFrame, DatasetStats, String, MetadataUserInput)] = {
+    val (dataDf, stats, subFolder) = extractDataAndStats(appConfig, staticMetadata)
+    Seq((dataDf, stats, subFolder, staticMetadata))
+  }
+
   protected def loadPatients()(implicit spark: SparkSession, sparkOnFhir: SparkOnFhir): DataFrame =
     sparkOnFhir.load("Patient?_searchafter").cache()
 
