@@ -45,8 +45,12 @@ case class DatasetStats(
                          // CSVW TableGroup title; "Cohort Data Schema" when not set (abacus_* jobs name it after the dataset).
                          csvwTitle: Option[String] = None,
                          // csvw:url of the CSVW's table; the distribution's access URL when not set.
-                         csvwUrl: Option[String] = None
+                         csvwUrl: Option[String] = None,
+                         // Per-column CSVW title, datatype, unit and concept.
+                         columnInfo: Map[String, ColumnInfo] = Map.empty
                        )
+
+case class ColumnInfo(title: String, datatype: String, unit: Option[String] = None, propertyUrl: Option[String] = None)
 
 /**
  * One questionnaire or observation type: a CSVW table whose columns are the codes that can appear in the
@@ -974,6 +978,7 @@ object MetadataWriter {
     val table = m.createResource("urn:uuid:" + UUID.randomUUID())
       .addProperty(RDF.`type`, CSVW.Table)
       .addProperty(DCTerms.title, m.createLiteral("Tabular Data", "en"))
+    val qudtUnit = m.createProperty("http://qudt.org/schema/qudt/unit")
 
     // csvw:url is 0..1. It points at the CSV the schema describes, so it takes the distribution's access URL. Omitted when none is configured, rather than emitting a placeholder.
     stats.csvwUrl.orElse(csvUrl).map(_.trim).filter(u => u.nonEmpty && isAbsoluteIri(u))
@@ -986,26 +991,25 @@ object MetadataWriter {
         .addProperty(RDF.`type`, CSVW.Column)
 
       val sanitizedName = colName.toLowerCase.replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "")
+      val info = stats.columnInfo.get(colName)
 
       col.addProperty(CSVW.name, m.createTypedLiteral(sanitizedName, XSDDatatype.XSDstring))
-      col.addProperty(CSVW.titles, m.createLiteral(colName, "en"))
+      col.addProperty(CSVW.titles, m.createLiteral(info.map(_.title).filter(_.trim.nonEmpty).getOrElse(colName), "en"))
       col.addProperty(DCTerms.description,
         m.createLiteral(stats.columnDescriptions.getOrElse(colName, s"Data values for $colName"), "en"))
 
-      if (stats.columnToVocabId.contains(colName)) {
-        val shortId = stats.columnToVocabId(colName)
-        if (stats.vocabularies.contains(shortId)) {
-          col.addProperty(CSVW.propertyUrl, m.createResource(s"$vocabBase/$shortId"))
-        }
-      }
+      val vocabularyUrl = stats.columnToVocabId.get(colName).filter(stats.vocabularies.contains).map(id => s"$vocabBase/$id")
+      vocabularyUrl.orElse(info.flatMap(_.propertyUrl).filter(u => u.trim.nonEmpty && isAbsoluteIri(u)))
+        .foreach(u => col.addProperty(CSVW.propertyUrl, m.createResource(u)))
 
-      val dt = colType.toLowerCase match {
+      val dt = info.map(_.datatype).filter(_.trim.nonEmpty).getOrElse(colType.toLowerCase match {
         case t if t.contains("int") || t.contains("long") => "integer"
         case t if t.contains("double") || t.contains("float") => "double"
         case t if t.contains("binary") => "binary"
         case _ => "string"
-      }
+      })
       col.addProperty(CSVW.datatype, m.createTypedLiteral(dt, XSDDatatype.XSDstring))
+      info.flatMap(_.unit).filter(_.trim.nonEmpty).foreach(u => col.addProperty(qudtUnit, u))
 
       table.addProperty(CSVW.column, col)
     }

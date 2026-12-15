@@ -6,10 +6,11 @@ import org.apache.spark.sql.functions._
 import org.apache.spark.sql.{Column, DataFrame, Row, SparkSession}
 import org.slf4j.{Logger, LoggerFactory}
 import srdc.stage.config.AppConfig
-import srdc.stage.rdf.{CodeDictionary, DatasetStats, DictionaryEntry, MetadataUserInput}
+import srdc.stage.rdf.{CodeDictionary, ColumnInfo, DatasetStats, DictionaryEntry, MetadataUserInput}
 
 case class AbacusCategory(key: String, title: String, prefix: String, readingLabel: String, summary: String,
-                          codes: Seq[String], keywords: Seq[String] = Seq.empty) {
+                          codes: Seq[String], keywords: Seq[String] = Seq.empty, wide: Boolean = true,
+                          unitColumn: Boolean = false) {
   def slug: String = key.replace('_', '-')
 }
 
@@ -17,7 +18,8 @@ object AbacusCategories {
   val known: Seq[AbacusCategory] = Seq(
     AbacusCategory("body_metrics", "Body Metrics", "body_metric", "body measurement",
       "Body measurements (waist circumference, weight, height, BMI)",
-      Seq("56086-2", "8280-0", "29463-7", "8302-2", "39156-5"), Seq("body metrics", "anthropometry")),
+      Seq("56086-2", "8280-0", "29463-7", "8302-2", "39156-5"), Seq("body metrics", "anthropometry"), wide = false,
+      unitColumn = true),
     AbacusCategory("daily_routine", "Daily Routine", "routine_event", "routine event",
       "Daily routine events (wake-up, meal, work and light-off times)", Seq("routine-events"), Seq("daily routine")),
     AbacusCategory("digit_span", "Digit Span", "digit_span", "Digit Span result",
@@ -38,7 +40,8 @@ object AbacusCategories {
       "Word Recall Test results", Seq("word-recall-test"), Seq("cognitive test", "memory"))
   )
 
-  val all: AbacusCategory = AbacusCategory("all", "Observations", "observation", "reading", "Observations", Seq.empty)
+  val all: AbacusCategory = AbacusCategory("all", "Observations", "observation", "reading", "Observations", Seq.empty,
+    wide = false)
 
   def of(obsCode: String, obsDisplay: Option[String]): AbacusCategory =
     known.find(_.codes.contains(obsCode)).getOrElse {
@@ -53,14 +56,17 @@ object AbacusObservationExtraction extends BaseExtraction {
 
   val SubFolder = "abacus_observation"
 
+  def wideColumnName(prefix: String, code: String): String = {
+    val name = AbacusDictionaries.vocabId(code)
+    if (name == "pid" || name == "date") s"${prefix}_$name" else name
+  }
+
   private def valueColumns(p: String): Seq[Column] = {
     val qty = AbacusDictionaries.plainNumber(col(s"${p}_qty"))
-    val unitText = coalesce(col(s"${p}_unit"), col(s"${p}_unit_code"))
     Seq(
       coalesce(
-        coalesce(col(s"${p}_cc_disp"), col(s"${p}_cc_code")),
-        when(col(s"${p}_qty").isNotNull,
-          when(unitText.isNotNull, concat(qty, lit(" "), unitText)).otherwise(qty)),
+        col(s"${p}_cc_code"), col(s"${p}_cc_disp"),
+        when(col(s"${p}_qty").isNotNull, qty),
         col(s"${p}_int").cast("string"), col(s"${p}_bool").cast("string"), col(s"${p}_dt"), col(s"${p}_str")
       ).as("value"),
       when(col(s"${p}_cc_code").isNotNull, lit("coded"))
@@ -80,6 +86,7 @@ object AbacusObservationExtraction extends BaseExtraction {
     import spark.implicits._
 
     val root = rawObs
+      .fcolumn("id", "obs_id")
       .fcolumn("subject.getReferenceKey(Patient)", "patient_uuid")
       .fcolumn("effectiveDateTime", "date", "string")
       .fcolumn("code.coding.system.first()", "obs_system")
@@ -96,7 +103,7 @@ object AbacusObservationExtraction extends BaseExtraction {
       .fcolumn("valueCodeableConcept.coding.display.first()", "r_cc_disp")
       .extract()
       .select(Seq(
-        $"patient_uuid", $"date",
+        $"obs_id", $"patient_uuid", $"date",
         $"obs_system", $"obs_code", $"obs_display",
         $"obs_system".as("reading_system"), $"obs_code".as("reading_code"),
         lit(false).as("is_component"),
@@ -105,6 +112,7 @@ object AbacusObservationExtraction extends BaseExtraction {
 
     val components = rawObs
       .where("component IS NOT NULL")
+      .fcolumn("id", "obs_id")
       .fcolumn("subject.getReferenceKey(Patient)", "patient_uuid")
       .fcolumn("effectiveDateTime", "date", "string")
       .fcolumn("code.coding.system.first()", "obs_system")
@@ -127,7 +135,7 @@ object AbacusObservationExtraction extends BaseExtraction {
       )
       .extract()
       .select(Seq(
-        $"patient_uuid", $"date",
+        $"obs_id", $"patient_uuid", $"date",
         $"obs_system", $"obs_code", $"obs_display",
         $"comp_system".as("reading_system"), $"comp_code".as("reading_code"),
         lit(true).as("is_component"),
@@ -141,13 +149,27 @@ object AbacusObservationExtraction extends BaseExtraction {
       .drop("patient_uuid")
   }
 
-  private def buildDataset(category: AbacusCategory, qualify: Boolean, readings: DataFrame, rawObs: DataFrame,
-                           rawPat: DataFrame, subFolder: String)(implicit spark: SparkSession, sparkOnFhir: SparkOnFhir): (DataFrame, DatasetStats, String) = {
+  private def str(r: Row, f: String): Option[String] = Option(r.getAs[Any](f)).map(_.toString).filter(_.trim.nonEmpty)
+
+  private def baseStats(data: DataFrame, rawObs: DataFrame, rawPat: DataFrame)(implicit spark: SparkSession, sparkOnFhir: SparkOnFhir): DatasetStats =
+    computeDatasetStats(
+      finalProfileDf = data,
+      rawPatients = rawPat,
+      rawResources = Seq(rawObs, rawPat),
+      vocabularies = Map.empty,
+      dateSourceDf = Some(rawObs),
+      dateColumn = Some("effectiveDateTime"),
+      patientIdColumn = "pid"
+    )
+
+  private def buildLongDataset(category: AbacusCategory, qualify: Boolean, readings: DataFrame, rawObs: DataFrame,
+                               rawPat: DataFrame, subFolder: String)(implicit spark: SparkSession, sparkOnFhir: SparkOnFhir): (DataFrame, DatasetStats, String) = {
     val prefix = category.prefix
     val label = category.readingLabel
     val codeColumn = s"${prefix}_code"
     val textColumn = s"${prefix}_text"
     val valueColumn = s"${prefix}_value"
+    val unitColumn = s"${prefix}_unit"
     val codesVocabId = s"${prefix}_codes"
 
     val coded = readings.withColumn("code",
@@ -156,7 +178,9 @@ object AbacusObservationExtraction extends BaseExtraction {
         .otherwise(col("obs_code")))
 
     val data = coded.select(
-      col("pid"), col("code").as(codeColumn), col("text").as(textColumn), col("value").as(valueColumn), col("date"))
+      Seq(col("pid"), col("code").as(codeColumn), col("text").as(textColumn), col("value").as(valueColumn)) ++
+        (if (category.unitColumn) Seq(col("unit").as(unitColumn)) else Seq.empty) :+ col("date"): _*)
+      .orderBy("pid", "date", codeColumn)
 
     val described: Seq[Row] = coded
       .select("obs_system", "obs_code", "obs_display", "code", "text", "reading_system",
@@ -165,31 +189,30 @@ object AbacusObservationExtraction extends BaseExtraction {
       .collect()
       .toSeq
 
-    def s(r: Row, f: String): Option[String] = Option(r.getAs[String](f)).filter(_.trim.nonEmpty)
     def valueSetId(code: String): String = AbacusDictionaries.vocabId(s"${prefix}_$code")
 
     val valueSets: Map[String, Map[String, String]] = described
-      .groupBy(r => s(r, "code").getOrElse(""))
+      .groupBy(r => str(r, "code").getOrElse(""))
       .flatMap { case (code, rows) =>
-        val options = rows.flatMap(r => s(r, "value_code").map(c => c -> s(r, "value_display").getOrElse(c))).toMap
+        val options = rows.flatMap(r => str(r, "value_code").map(c => c -> str(r, "value_display").getOrElse(c))).toMap
         if (code.nonEmpty && options.nonEmpty) Some(valueSetId(code) -> options) else None
       }
 
     val dictionaries: Seq[CodeDictionary] = described
-      .groupBy(r => s(r, "obs_code").getOrElse(""))
+      .groupBy(r => str(r, "obs_code").getOrElse(""))
       .toSeq
       .filter(_._1.nonEmpty)
       .sortBy(_._1)
       .map { case (obsCode, rows) =>
-        val obsDisplay = rows.flatMap(s(_, "obs_display")).headOption.getOrElse(obsCode)
-        val obsSystem = rows.flatMap(s(_, "obs_system")).headOption
-        val entries = rows.groupBy(r => s(r, "code").getOrElse("")).toSeq.filter(_._1.nonEmpty).sortBy(_._1)
+        val obsDisplay = rows.flatMap(str(_, "obs_display")).headOption.getOrElse(obsCode)
+        val obsSystem = rows.flatMap(str(_, "obs_system")).headOption
+        val entries = rows.groupBy(r => str(r, "code").getOrElse("")).toSeq.filter(_._1.nonEmpty).sortBy(_._1)
           .map { case (code, cRows) =>
-            val title = cRows.flatMap(s(_, "text")).headOption.getOrElse(code)
-            val unit = cRows.flatMap(s(_, "unit")).headOption
-            val kinds = cRows.flatMap(s(_, "kind")).map(k => if (k == "coded") "string" else k)
-            val readingSystem = cRows.flatMap(s(_, "reading_system")).headOption.getOrElse("")
-            val readingCode = cRows.flatMap(s(_, "reading_code")).headOption.getOrElse(code)
+            val title = cRows.flatMap(str(_, "text")).headOption.getOrElse(code)
+            val unit = cRows.flatMap(str(_, "unit")).headOption
+            val kinds = cRows.flatMap(str(_, "kind")).map(k => if (k == "coded") "string" else k)
+            val readingSystem = cRows.flatMap(str(_, "reading_system")).headOption.getOrElse("")
+            val readingCode = cRows.flatMap(str(_, "reading_code")).headOption.getOrElse(code)
             val ownValue = code == obsCode
             val vsId = valueSetId(code)
             val isCoded = valueSets.contains(vsId)
@@ -199,8 +222,8 @@ object AbacusObservationExtraction extends BaseExtraction {
               description = (if (ownValue && title == obsDisplay) s"$title, the observation's own value"
                 else if (ownValue) s"$title, the own value of the $obsDisplay observation"
                 else s"$title, a component of the $obsDisplay observation") +
-                unit.map(u => s"; quantities are reported in $u").getOrElse("") +
-                (if (isCoded) s"; coded, $valueColumn holds the display of the code" else "") +
+                unit.map(u => s"; quantities are given as numbers in $u").getOrElse("") +
+                (if (isCoded) s"; coded, $valueColumn holds the code (labels in its value set)" else "") +
                 s". Source code: ${if (readingSystem.nonEmpty) s"$readingSystem|" else ""}$readingCode.",
               datatype = if (isCoded) "string" else AbacusDictionaries.mergeKinds(kinds),
               unit = unit,
@@ -218,17 +241,6 @@ object AbacusObservationExtraction extends BaseExtraction {
       }
 
     val codes: Map[String, String] = dictionaries.flatMap(_.entries.map(e => e.code -> e.title)).toMap
-
-    val baseStats = computeDatasetStats(
-      finalProfileDf = data,
-      rawPatients = rawPat,
-      rawResources = Seq(rawObs, rawPat),
-      vocabularies = Map.empty,
-      dateSourceDf = Some(rawObs),
-      dateColumn = Some("effectiveDateTime"),
-      patientIdColumn = "pid"
-    )
-
     val vocabularies = if (codes.nonEmpty) valueSets + (codesVocabId -> codes) else valueSets
 
     val codeDescription =
@@ -240,21 +252,96 @@ object AbacusObservationExtraction extends BaseExtraction {
         s"Code of the $label: the Observation code for the observation's own value, the component code " +
           s"for a component. The codes are described in the $codesVocabId vocabulary of this data dictionary."
 
-    val stats = baseStats.copy(
+    val stats = baseStats(data, rawObs, rawPat).copy(
       vocabularies = vocabularies,
       columnToVocabId = if (codes.nonEmpty) Map(codeColumn -> codesVocabId) else Map.empty,
       columnDescriptions = Map(
         "pid" -> "Participant identifier (Patient.identifier, else Patient.id).",
         codeColumn -> codeDescription,
         textColumn -> s"Name of the $label (display of its code).",
-        valueColumn -> (s"Value of the $label: the display for coded values, 'value unit' for quantities, " +
-          "otherwise the value itself."),
+        valueColumn -> (s"Value of the $label: the code for coded values (labels in the value set), the number " +
+          "for quantities (unit in the data dictionary), otherwise the value itself."),
         "date" -> s"Date and time of the $label (Observation.effectiveDateTime)."
-      ),
+      ) ++ (if (category.unitColumn) Map(unitColumn -> (s"Unit of the $label value (UCUM code of " +
+        "Observation.valueQuantity, else its unit text); empty for values that are not quantities.")) else Map.empty),
       dictionaries = dictionaries
     )
 
-    logger.info(s"Abacus ${category.key}: ${dictionaries.size} observation type(s), ${codes.size} code(s), " +
+    logger.info(s"Abacus ${category.key} (long): ${dictionaries.size} observation type(s), ${codes.size} code(s), " +
+      s"${stats.recordCount} row(s) -> $subFolder")
+    (data, stats, subFolder)
+  }
+
+  private def buildWideDataset(category: AbacusCategory, readings: DataFrame, rawObs: DataFrame, rawPat: DataFrame,
+                               subFolder: String)(implicit spark: SparkSession, sparkOnFhir: SparkOnFhir): (DataFrame, DatasetStats, String) = {
+    val prefix = category.prefix
+    val label = category.readingLabel
+
+    val described: Seq[Row] = readings
+      .select("obs_system", "obs_code", "obs_display", "is_component", "reading_system", "reading_code", "text",
+        "kind", "unit", "value_code", "value_display")
+      .distinct()
+      .collect()
+      .toSeq
+
+    val columnOf: Map[String, String] = described.flatMap(str(_, "reading_code")).distinct
+      .map(code => code -> wideColumnName(prefix, code)).toMap
+    columnOf.groupBy(_._2).filter(_._2.size > 1).foreach { case (name, codes) =>
+      logger.warn(s"Abacus ${category.key}: codes ${codes.keys.toSeq.sorted.mkString(", ")} share the column $name")
+    }
+    val columns: Seq[String] = columnOf.values.toSeq.distinct.sorted
+
+    val data = readings
+      .withColumn("column", element_at(typedLit(columnOf), col("reading_code")))
+      .groupBy("obs_id", "pid", "date")
+      .pivot("column", columns)
+      .agg(first(col("value"), ignoreNulls = true))
+      .select((Seq("pid", "date") ++ columns).map(col): _*)
+      .orderBy("pid", "date")
+
+    val byColumn: Map[String, Seq[Row]] = described.groupBy(r => str(r, "reading_code").map(columnOf).getOrElse(""))
+
+    val valueSets: Map[String, Map[String, String]] = byColumn.flatMap { case (column, rows) =>
+      val options = rows.flatMap(r => str(r, "value_code").map(c => c -> str(r, "value_display").getOrElse(c))).toMap
+      if (column.nonEmpty && options.nonEmpty) Some(AbacusDictionaries.vocabId(s"${prefix}_$column") -> options) else None
+    }
+
+    val perColumn: Seq[(String, ColumnInfo, String, Option[String])] = columns.map { column =>
+      val rows = byColumn.getOrElse(column, Seq.empty)
+      val code = rows.flatMap(str(_, "reading_code")).headOption.getOrElse(column)
+      val title = rows.flatMap(str(_, "text")).headOption.getOrElse(code)
+      val unit = rows.flatMap(str(_, "unit")).headOption
+      val system = rows.flatMap(str(_, "reading_system")).headOption.getOrElse("")
+      val obsDisplay = rows.flatMap(r => str(r, "obs_display").orElse(str(r, "obs_code"))).headOption.getOrElse(category.title)
+      val ownValue = rows.exists(r => !str(r, "is_component").contains("true"))
+      val vsId = AbacusDictionaries.vocabId(s"${prefix}_$column")
+      val isCoded = valueSets.contains(vsId)
+      val datatype = if (isCoded) "string" else AbacusDictionaries.mergeKinds(rows.flatMap(str(_, "kind")))
+      val description =
+        (if (ownValue) s"$title, the own value of the $obsDisplay observation"
+          else s"$title, a component of the $obsDisplay observation") +
+          unit.map(u => s"; quantities are given as numbers in $u").getOrElse("") +
+          (if (isCoded) s"; coded, the column holds the code (labels in the $vsId value set)" else "") +
+          s". Source code: ${if (system.nonEmpty) s"$system|" else ""}$code."
+      (column, ColumnInfo(title, datatype, unit, AbacusDictionaries.standardConceptIri(system, code)), description,
+        if (isCoded) Some(vsId) else None)
+    }
+
+    val stats = baseStats(data, rawObs, rawPat).copy(
+      vocabularies = valueSets,
+      columnToVocabId = perColumn.collect { case (column, _, _, Some(vsId)) => column -> vsId }.toMap,
+      columnDescriptions = Map(
+        "pid" -> "Participant identifier (Patient.identifier, else Patient.id).",
+        "date" -> s"Date and time of the $label (Observation.effectiveDateTime)."
+      ) ++ perColumn.map { case (column, _, description, _) => column -> description },
+      columnInfo = Map(
+        "pid" -> ColumnInfo("Participant identifier", "string"),
+        "date" -> ColumnInfo("Date and time", "dateTime")
+      ) ++ perColumn.map { case (column, info, _, _) => column -> info },
+      dictionaries = Seq.empty
+    )
+
+    logger.info(s"Abacus ${category.key} (wide): ${columns.size} column(s), ${valueSets.size} value set(s), " +
       s"${stats.recordCount} row(s) -> $subFolder")
     (data, stats, subFolder)
   }
@@ -265,7 +352,7 @@ object AbacusObservationExtraction extends BaseExtraction {
   override def extractDataAndStats(appConfig: AppConfig, staticMetadata: MetadataUserInput)(implicit spark: SparkSession, sparkOnFhir: SparkOnFhir): (DataFrame, DatasetStats, String) = {
     val rawObs = loadObservations(appConfig)
     val rawPat = loadPatients()
-    buildDataset(AbacusCategories.all, qualify = true, extractReadings(rawObs, rawPat).cache(), rawObs, rawPat, SubFolder)
+    buildLongDataset(AbacusCategories.all, qualify = true, extractReadings(rawObs, rawPat).cache(), rawObs, rawPat, SubFolder)
   }
 
   override def extractDatasets(appConfig: AppConfig, staticMetadata: MetadataUserInput)(implicit spark: SparkSession, sparkOnFhir: SparkOnFhir): Seq[(DataFrame, DatasetStats, String, MetadataUserInput)] = {
@@ -293,8 +380,10 @@ object AbacusObservationExtraction extends BaseExtraction {
     categories.map { case (category, codes) =>
       val catReadings = readings.where($"obs_code".isin(codes: _*))
       val catObs = rawObs.where(arrays_overlap(col("code.coding.code"), array(codes.map(lit): _*)))
-      val (data, stats, folder) = buildDataset(category, qualify = codes.size > 1, catReadings, catObs, rawPat,
-        s"$SubFolder/${category.key}")
+      val folder = s"$SubFolder/${category.key}"
+      val (data, stats, _) =
+        if (category.wide) buildWideDataset(category, catReadings, catObs, rawPat, folder)
+        else buildLongDataset(category, qualify = codes.size > 1, catReadings, catObs, rawPat, folder)
       (data, stats.copy(csvwTitle = Some(category.title),
         csvwUrl = staticMetadata.distribution.accessURL.map(u => s"${u.stripSuffix("/")}/${category.slug}")),
         folder, staticMetadata)
