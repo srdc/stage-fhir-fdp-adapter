@@ -72,8 +72,7 @@ object AbacusSurveyExtraction extends BaseExtraction {
       val qr = rawQR.where(questionnaireIdOf(col("questionnaire")) === id).cache()
       val q = rawQ.where($"id" === id)
       val (data, stats, folder) = buildDataset(qr, q, rawPat, s"$SubFolder/$key")
-      (data, stats.copy(csvwTitle = Some(name),
-        csvwUrl = staticMetadata.distribution.accessURL.map(u => s"${u.stripSuffix("/")}/${key.replace('_', '-')}")),
+      (data, stats.copy(csvwTitle = Some(name), csvwUrl = staticMetadata.distribution.accessURL),
         folder, staticMetadata)
     }
   }

@@ -384,8 +384,7 @@ object AbacusObservationExtraction extends BaseExtraction {
       val (data, stats, _) =
         if (category.wide) buildWideDataset(category, catReadings, catObs, rawPat, folder)
         else buildLongDataset(category, qualify = codes.size > 1, catReadings, catObs, rawPat, folder)
-      (data, stats.copy(csvwTitle = Some(category.title),
-        csvwUrl = staticMetadata.distribution.accessURL.map(u => s"${u.stripSuffix("/")}/${category.slug}")),
+      (data, stats.copy(csvwTitle = Some(category.title), csvwUrl = staticMetadata.distribution.accessURL),
         folder, staticMetadata)
     }
   }

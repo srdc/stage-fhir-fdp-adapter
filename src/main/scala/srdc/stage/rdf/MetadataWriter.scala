@@ -966,9 +966,10 @@ object MetadataWriter {
   private def createCsvwModel(stats: DatasetStats, subjectUri: String, parentUri: String, vocabBase: String, csvUrl: Option[String] = None): Model = {
     val m = createModel()
 
+    val title = stats.csvwTitle.getOrElse("Cohort Data Schema")
     val tableGroup = createSubject(m, subjectUri)
       .addProperty(RDF.`type`, CSVW.TableGroup)
-      .addProperty(DCTerms.title, m.createLiteral(stats.csvwTitle.getOrElse("Cohort Data Schema"), "en"))
+      .addProperty(DCTerms.title, m.createLiteral(title, "en"))
       .addProperty(DCTerms.description, m.createLiteral("CSVW schema describing the flattened cohort dataset.", "en"))
 
     if (parentUri.nonEmpty) {
@@ -977,7 +978,7 @@ object MetadataWriter {
 
     val table = m.createResource("urn:uuid:" + UUID.randomUUID())
       .addProperty(RDF.`type`, CSVW.Table)
-      .addProperty(DCTerms.title, m.createLiteral("Tabular Data", "en"))
+      .addProperty(DCTerms.title, m.createLiteral(title, "en"))
     val qudtUnit = m.createProperty("http://qudt.org/schema/qudt/unit")
 
     // csvw:url is 0..1. It points at the CSV the schema describes, so it takes the distribution's access URL. Omitted when none is configured, rather than emitting a placeholder.
