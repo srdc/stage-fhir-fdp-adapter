@@ -1,10 +1,9 @@
 package srdc.stage.client
 
 import org.apache.jena.rdf.model.Model
-import org.apache.jena.riot.{Lang, RDFDataMgr}
 import org.slf4j.LoggerFactory
+import srdc.stage.util.RdfUtils
 
-import java.io.ByteArrayOutputStream
 import java.net.URI
 import java.net.http.HttpRequest.BodyPublishers
 import java.net.http.{HttpClient, HttpRequest, HttpResponse}
@@ -43,11 +42,7 @@ object FdpClient {
    * @param model The RDF Model to serialize.
    * @return A String containing the RDF data in Turtle (TTL) syntax, encoded in UTF-8.
    */
-  private def serializeModelAsTurtle(model: Model): String = {
-    val out = new ByteArrayOutputStream()
-    RDFDataMgr.write(out, model, Lang.TURTLE)
-    out.toString(StandardCharsets.UTF_8)
-  }
+  private def serializeModelAsTurtle(model: Model): String = RdfUtils.toTurtle(model)
 
   /**
    * Authenticates against the FDP server to retrieve a JWT access token.
