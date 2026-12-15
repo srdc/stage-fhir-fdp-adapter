@@ -1,7 +1,7 @@
 package srdc.stage
 
 import io.onfhir.spark.{FhirApiSource, FhirPagination, FhirPaginationMethods, SparkOnFhir}
-import org.apache.spark.sql.SparkSession
+import org.apache.spark.sql.{DataFrame, SparkSession}
 import srdc.stage.config.{AppConfig, CommandLineArgumentParser}
 import org.slf4j.{Logger, LoggerFactory}
 import srdc.stage.jobs.{AbacusObservationExtraction, AbacusSurveyExtraction, BaseExtraction, BundleExtraction, FullExtraction, ObservationExtraction, SurveyExtraction}
@@ -130,6 +130,14 @@ object DataExtractionCLI {
       System.exit(1)
     }
 
+    exportExtractions(config, extractions.toSeq)
+
+    spark.stop()
+    System.exit(0)
+  }
+
+  private[stage] def exportExtractions(config: AppConfig,
+                                       extractions: Seq[(BaseExtraction, (DataFrame, DatasetStats, String), MetadataUserInput)]): Unit = {
     val allJobStats = extractions.map(_._2._2).toSeq
     val globalStats = DatasetStats.mergeGlobal(allJobStats)
 
@@ -176,9 +184,6 @@ object DataExtractionCLI {
       }
       currentCatalogUri = Some(catalogUri)
     }
-
-    spark.stop()
-    System.exit(0)
   }
 
   /**
