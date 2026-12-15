@@ -81,12 +81,13 @@ object AbacusSurveyExtraction extends BaseExtraction {
   private def buildDataset(rawQR: DataFrame, rawQ: DataFrame, rawPat: DataFrame, subFolder: String)(implicit spark: SparkSession, sparkOnFhir: SparkOnFhir): (DataFrame, DatasetStats, String) = {
     import spark.implicits._
 
-    val (surveys, vocabularies, _) = SurveyExtraction.extractSurveys(rawQR, rawQ, rawPat)
+    val (surveys, vocabularies, _) = SurveyExtraction.extractSurveys(rawQR, rawQ, rawPat, rawValues = true)
     val data = surveys
       .withColumnRenamed("code", "question_code")
       .withColumnRenamed("display", "question_text")
       .withColumnRenamed("answer", "question_answer")
       .select("pid", "question_code", "question_text", "question_answer", "date")
+      .orderBy("pid", "date", "question_code")
 
     val answered: Seq[Row] = rawQR
       .fcolumn("questionnaire", "questionnaire_ref")
@@ -152,7 +153,7 @@ object AbacusSurveyExtraction extends BaseExtraction {
         title = text,
         description = s"$text ($questionnaireTitle)" +
           (if (required) "; required" else "") +
-          (if (coded) "; coded, question_answer holds the display of the chosen answer option" else "") +
+          (if (coded) s"; coded, question_answer holds the code of the chosen answer option (labels in the $code value set)" else "") +
           s". Source: $source.",
         datatype = if (coded) "string" else datatype,
         valueSetId = if (coded) Some(code) else None
@@ -238,8 +239,8 @@ object AbacusSurveyExtraction extends BaseExtraction {
         "question_code" -> ("Code (linkId) of the answered question. The questions are described in the " +
           "question_codes vocabulary of this data dictionary."),
         "question_text" -> "Text of the answered question.",
-        "question_answer" -> ("Answer to the question: the display of the chosen option for coded questions, " +
-          "otherwise the value itself."),
+        "question_answer" -> ("Answer to the question: the code of the chosen option for coded questions (labels in " +
+          "the question's value set), otherwise the value itself (numbers without unit)."),
         "date" -> "Date and time the questionnaire was answered (QuestionnaireResponse.authored)."
       ),
       dictionaries = dictionaries

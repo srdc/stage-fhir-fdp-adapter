@@ -3,7 +3,7 @@ package srdc.stage.jobs
 import io.onfhir.spark.SparkOnFhir
 import io.onfhir.spark.SparkOnFhirConversions._
 import org.apache.spark.sql.functions._
-import org.apache.spark.sql.{DataFrame, SparkSession}
+import org.apache.spark.sql.{Column, DataFrame, SparkSession}
 import org.slf4j.{Logger, LoggerFactory}
 import srdc.stage.config.AppConfig
 import srdc.stage.rdf.{DatasetStats, MetadataUserInput}
@@ -53,7 +53,8 @@ object SurveyExtraction extends BaseExtraction {
   def extractSurveys(
                               rawQR: DataFrame,
                               rawQ: DataFrame,
-                              rawPat: DataFrame
+                              rawPat: DataFrame,
+                              rawValues: Boolean = false
                             )(implicit spark: SparkSession, sparkOnFhir: SparkOnFhir): (DataFrame, Map[String, Map[String, String]], Map[String, String]) = {
     import spark.implicits._
 
@@ -167,7 +168,8 @@ object SurveyExtraction extends BaseExtraction {
       .join(defOptions, Seq("question_id", "val_code"), "left")
       .join(defText, Seq("question_id"), "left")
       .withColumn("display", coalesce($"text_def", $"text_resp"))
-      .withColumn("answer", coalesce(codedAnswer, primitiveAnswer, quantityAnswer, $"val_code"))
+      .withColumn("answer",
+        if (rawValues) rawAnswer(primitiveAnswer) else coalesce(codedAnswer, primitiveAnswer, quantityAnswer, $"val_code"))
       .where($"answer".isNotNull && $"display".isNotNull)
       .select(
         $"patient_uuid",
@@ -184,4 +186,7 @@ object SurveyExtraction extends BaseExtraction {
 
     (surveys, vocabularies, Map.empty[String, String])
   }
+
+  private def rawAnswer(primitiveAnswer: Column): Column =
+    coalesce(col("val_code"), col("val_disp_resp"), primitiveAnswer, AbacusDictionaries.plainNumber(col("val_qty")))
 }
