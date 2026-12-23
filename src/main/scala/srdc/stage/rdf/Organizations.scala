@@ -16,7 +16,9 @@ import org.slf4j.LoggerFactory
  * @param contactPoint Contact page and/or email, emitted as a single vcard:Kind node.
  * @param homepage     Organisation homepage, emitted as foaf:homepage.
  * @param note         Free text description, emitted as dct:description.
- * @param trusted      Whether the organisation is a trusted data holder.
+ * @param trusted      Old (R5) trusted data holder value. Still accepted in the input, never published.
+ * @param trustedHealthDataHolder Whether the organisation is formally designated as a trusted health data
+ *                     holder (EHDS Article 72). Published on the custodian, false when empty.
  * @param identifiers  Additional persistent identifiers (ROR, VAT, Wikidata, ...).
  */
 case class Organization(
@@ -28,6 +30,7 @@ case class Organization(
                          homepage: Option[String] = None,
                          note: Option[String] = None,
                          trusted: Option[Boolean] = None,
+                         trustedHealthDataHolder: Option[Boolean] = None,
                          identifiers: Seq[String] = Seq.empty
                        )
 
@@ -44,7 +47,7 @@ case class AgentDescription(
                              contactPoint: ContactPointMetadataUserInput = ContactPointMetadataUserInput(),
                              homepage: Option[String] = None,
                              note: Option[String] = None,
-                             trusted: Option[Boolean] = None,
+                             trustedHealthDataHolder: Option[Boolean] = None,
                              identifiers: Seq[String] = Seq.empty
                            )
 
@@ -134,7 +137,7 @@ class OrganizationRegistry(val index: OrganizationIndex, val vocabBase: String) 
       contactPoint = org.contactPoint,
       homepage = org.homepage,
       note = org.note,
-      trusted = org.trusted,
+      trustedHealthDataHolder = org.trustedHealthDataHolder,
       identifiers = org.identifiers
     )
   }

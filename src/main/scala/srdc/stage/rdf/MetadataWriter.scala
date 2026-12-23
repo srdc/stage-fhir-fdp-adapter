@@ -818,7 +818,12 @@ object MetadataWriter {
 
     // geodcatap:custodian - the party responsible for holding the data, distinct from the publisher.
     agents.resolve(meta.dataset.custodianRef, "Dataset.custodian")
-      .foreach(custodian => dataset.addProperty(GEODCATAP.custodian, agents.emit(custodian, requireContact = true)))
+      .foreach { custodian =>
+        // Mandatory on a custodian in R9; true only when the input says so explicitly
+        val node = agents.emit(custodian, requireContact = true)
+          .addLiteral(HealthDCATAP.trustedHealthDataHolder, custodian.trustedHealthDataHolder.getOrElse(false))
+        dataset.addProperty(GEODCATAP.custodian, node)
+      }
 
     // dqv:hasQualityAnnotation expects a dqv:QualityCertificate pointing back at the dataset
     Option(meta.dataset.qualityAnnotation).map(_.trim).filter(_.nonEmpty).foreach { qa =>

@@ -5,7 +5,7 @@ import org.apache.jena.rdf.model.{ModelFactory, Property}
 object HealthDCATAP {
   private final val m = ModelFactory.createDefaultModel()
   final val NS = "https://data.health.europa.eu/healthdcat-ap/ns/health/"
-  final val trustedDataHolder = m.createProperty(NS + "trustedDataHolder")
+  final val trustedHealthDataHolder = m.createProperty(NS + "trustedHealthDataHolder")
   final val hdab = m.createProperty(NS + "hdab")
   final val healthTheme = m.createProperty(NS + "healthTheme")
   final val healthCategory = m.createProperty(NS + "healthCategory")

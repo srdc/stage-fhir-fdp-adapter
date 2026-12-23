@@ -484,7 +484,7 @@ object MetadataUserInput {
             contactPoint = ContactPointMetadataUserInput(page = field("page"), email = field("email")),
             homepage = field("homepage"),
             note = field("note"),
-            trusted = fields.get("trusted").map(_ == "on"),
+            trustedHealthDataHolder = fields.get("trustedHealthDataHolder").map(_ == "on"),
             identifiers = field("identifiers")
               .map(_.split(",").map(_.trim).filter(_.nonEmpty).toSeq).getOrElse(Seq.empty)
           )
@@ -636,7 +636,7 @@ object MetadataUserInput {
     val emailCol = col("contact email", "email")
     val homepageCol = col("homepage", "home page")
     val descriptionCol = col("description", "note")
-    val trustedCol = col("trusted data holder", "trusted")
+    val trustedCol = col("trusted health data holder")
     val identifiersCol = col("other identifiers", "identifiers")
 
     if (idCol < 0 || nameCol < 0) {
@@ -661,12 +661,12 @@ object MetadataUserInput {
           ),
           homepage = opt(row, homepageCol),
           note = opt(row, descriptionCol),
-          trusted = opt(row, trustedCol).map(_.trim.toLowerCase).flatMap {
+          trustedHealthDataHolder = opt(row, trustedCol).map(_.trim.toLowerCase).flatMap {
             case "true" | "yes" | "y" | "1" => Some(true)
             case "false" | "no" | "n" | "0" => Some(false)
             case other =>
               throw new IllegalArgumentException(
-                s"Organizations: invalid 'Trusted Data Holder' value '$other' for organisation '$id'. Use true or false."
+                s"Organizations: invalid 'Trusted Health Data Holder' value '$other' for organisation '$id'. Use true or false."
               )
           },
           identifiers = opt(row, identifiersCol)

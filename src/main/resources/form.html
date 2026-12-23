@@ -84,8 +84,9 @@
                 <textarea name="org.__I__.note"></textarea>
             </div>
             <div class="field">
-                <label>Trusted data holder</label>
-                <input type="checkbox" name="org.__I__.trusted">
+                <label>Trusted health data holder<span class="desc">HealthDCAT-AP R9. Tick only for a
+                    formal designation under EHDS Article 72. Published when the organisation is a custodian.</span></label>
+                <input type="checkbox" name="org.__I__.trustedHealthDataHolder">
             </div>
             <div class="field">
                 <label>Other identifiers<span class="desc">Comma-separated.</span></label>
@@ -245,7 +246,7 @@
 
     <div class="field">
         <label>Structured data
-            <span class="desc">HealthDCAT-AP R7. Tick when the dataset can be described variable by
+            <span class="desc">HealthDCAT-AP R9. Tick when the dataset can be described variable by
                 variable; the CSVW variables description is then published and linked with
                 healthdcatap:hasVariables. Leave unticked to let it be derived.</span>
         </label>

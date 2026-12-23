@@ -94,10 +94,10 @@ Publisher, creator, HDAB and qualified-attribution details are entered **once**,
 | `Contact Email` | publisher/HDAB | `vcard:hasEmail` |
 | `Homepage` | no | `foaf:homepage` |
 | `Description` | no | `dct:description` |
-| `Trusted Data Holder` | no | `healthdcatap:trustedDataHolder` |
+| `Trusted Health Data Holder` | no | `healthdcatap:trustedHealthDataHolder`, on the dataset's custodian only |
 | `Other Identifiers` | no | `dct:identifier` (+ `owl:sameAs` for dereferenceable ones) |
 
-The reference goes in the existing **name** cell of each agent block - Catalog `creator` / `publisher`, Dataset `health data access body` / `publisher` / `creator` / `qualified attribution`. The child rows below each of those (contact page/email, type, note, trusted) are left blank and labelled `FROM Organizations sheet`; they are no longer read.
+The reference goes in the existing **name** cell of each agent block - Catalog `creator` / `publisher`, Dataset `health data access body` / `publisher` / `creator` / `qualified attribution`. The child rows below each of those (contact page/email, type, note, trusted health data holder) are left blank and labelled `FROM Organizations sheet`; they are no longer read.
 
 **JSON** - declare `organizations` at the top level, next to `catalog`, and reference it with `publisherRef`, `creatorRef`, `hdabRef` (and by id inside `qualifiedAttribution`):
 
@@ -107,12 +107,14 @@ The reference goes in the existing **name** cell of each agent block - Catalog `
     { "id": "SRDC", "name": "SRDC Software Research & Development and Consultancy Corp.",
       "iri": "https://www.srdc.com.tr",
       "contactPoint": { "page": "https://www.srdc.com.tr/contact/", "email": "info@srdc.com.tr" },
-      "trusted": true }
+      "trustedHealthDataHolder": false }
   ],
   "catalog": { "publisherRef": "SRDC", "creatorRef": "SRDC" },
   "jobs": { "survey": { "dataset": { "publisherRef": "SRDC", "hdabRef": "SRDC", "creatorRef": "SRDC" } } }
 }
 ```
+
+**Trusted health data holder** - HealthDCAT-AP Release 9 requires `healthdcatap:trustedHealthDataHolder` on every custodian (`custodianRef`). Set it to `true` only when a health data access body has formally designated the organisation under Article 72(2) or 72(7) of Regulation (EU) 2025/327 (EHDS); otherwise leave it empty or `false`. An empty value is published as `false`. The earlier `trusted` key and `Trusted Data Holder` column described the publisher; they are still accepted but never published, so an old `true` has to be confirmed under the new name.
 
 **Browser** - the form opens with an `Organizations` section; add a row per organisation, then pick it from the dropdown on each agent field. The HDAB dropdown is mandatory. In a multi-job run the organisations are entered on the first job's form and inherited by the rest.
 
