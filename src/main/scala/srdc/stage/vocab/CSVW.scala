@@ -9,7 +9,7 @@ object CSVW {
   final val Table = m.createResource(NS + "Table")
   final val Column = m.createResource(NS + "Column")
   final val name = m.createProperty(NS + "name")
-  final val titles = m.createProperty(NS + "titles")
+  final val title = m.createProperty(NS + "title")
   final val datatype = m.createProperty(NS + "datatype")
   final val separator = m.createProperty(NS + "separator")
   final val propertyUrl = m.createProperty(NS + "propertyUrl")

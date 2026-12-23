@@ -4,9 +4,9 @@ package srdc.stage.vocab
  * HealthData@EU controlled vocabularies introduced in HealthDCAT-AP Release 7 (changelog §2.2),
  * plus the mapping from the canonical FHIR system URIs the extraction actually encounters.
  *
- * The concept lists below were taken from the published schemes on 2026-09-06:
- *   https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/coding-system
- *   https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/standard
+ * The concept lists below were taken from the Release 9 schemes on 2026-12-16:
+ *   https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system
+ *   https://hdeu-dcat.data.health.europa.eu/resource/authority/standard
  *
  * A value with no counterpart in the list is left untouched rather than dropped or forced onto a
  * near-match: the specification's own guidance is to report the gap to the vocabulary maintainer,
@@ -14,21 +14,24 @@ package srdc.stage.vocab
  */
 object HealthDataEuNal {
 
-  final val AUTHORITY_BASE = "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority"
+  final val AUTHORITY_BASE = "https://hdeu-dcat.data.health.europa.eu/resource/authority"
   final val CODING_SYSTEM_SCHEME = s"$AUTHORITY_BASE/coding-system"
   final val STANDARD_SCHEME = s"$AUTHORITY_BASE/standard"
 
   /** Concepts published in the coding-system scheme. */
   final val CODING_SYSTEM_CONCEPTS: Set[String] = Set(
-    "ATC", "EDQM", "GMDN", "HGNC", "ICD-9-CM", "ICD-10", "ICD-11", "ICD-O-3", "ICF", "ICHI",
-    "ICPC-2", "ICPC-3", "LOINC", "MEDDRA", "MESH", "OPS", "ORPHACODE", "RXNORM", "SNOMED-CT",
-    "UCUM", "UMLS"
+    "ATC", "DICOM-CT", "EDQM", "EMA-SPOR", "EMDN", "GMDN", "HGNC", "HPO", "ICD-9-CM", "ICD-10",
+    "ICD-10-NAT", "ICD-11", "ICD-O", "ICF", "ICHI", "ICPC-2", "ICPC-3", "LOINC", "MEDDRA", "MESH",
+    "NCIT", "NPU", "OHDSI-VOCAB", "OPS", "ORDO", "ORPHACODE", "PROC-CODES-NAT", "RXNORM",
+    "SNOMED-CT", "UCUM", "UMLS", "WHODRUG"
   )
 
   /** Concepts published in the standard scheme. */
   final val STANDARD_CONCEPTS: Set[String] = Set(
-    "CDA", "CDISC-SDTM", "DICOM", "FHIR", "HL7-CCOW", "HL7-V2", "HL7-V3", "IEEE-11073-20702",
-    "IHE-XDS.b", "ISO-13606-1", "ISO-13940", "OMOP-CDM", "OPENEHR"
+    "API", "BEACON", "CDA", "CDISC-SDTM", "DICOM", "DOCUMENT-FORMAT", "ECRIN-CRMDR", "FAIRSHARING",
+    "FHIR", "HL7", "HL7-CCOW", "IDMP", "IEEE-11073-20702", "IHE-XDS.b", "INFORMATION-MODEL", "INSPIRE",
+    "ISO-13606-1", "ISO-13940", "MEDDRA", "MESSAGING-STANDARD", "MIABIS", "OMOP-CDM", "OPENEHR",
+    "PHIRI", "TERMINOLOGY-ONTOLOGY-STANDARD"
   )
 
   /**
@@ -44,7 +47,7 @@ object HealthDataEuNal {
     "http://id.who.int/icd/release/11" -> "ICD-11",
     "http://hl7.org/fhir/sid/icpc-2" -> "ICPC-2",
     "http://hl7.org/fhir/sid/icpc-3" -> "ICPC-3",
-    "http://terminology.hl7.org/codesystem/icd-o-3" -> "ICD-O-3",
+    "http://terminology.hl7.org/codesystem/icd-o-3" -> "ICD-O",
     "http://www.whocc.no/atc" -> "ATC",
     "http://www.nlm.nih.gov/research/umls/rxnorm" -> "RXNORM",
     "http://www.nlm.nih.gov/research/umls" -> "UMLS",

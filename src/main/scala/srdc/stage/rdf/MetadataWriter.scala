@@ -147,7 +147,7 @@ object MetadataWriter {
     val iri = if (BareMediaType.pattern.matcher(given).matches()) IANA_MEDIA_TYPES_BASE + given else given
     if (IanaMediaTypeIri.findFirstIn(iri).isEmpty)
       logger.warn("{}: '{}' is not an IANA media type (https://www.iana.org/assignments/media-types/...); " +
-        "HealthDCAT-AP R7 reports this as a warning. Correct the value in the input.", field, value)
+        "HealthDCAT-AP R9 reports this as a warning. Correct the value in the input.", field, value)
     iri
   }
 
@@ -228,7 +228,7 @@ object MetadataWriter {
         safeRes(m, al).addProperty(RDF.`type`, m.createResource(LEGAL_RESOURCE))))
 
   /**
-   * Nal Concepts re-added for R7
+   * Nal Concepts re-added for R9
    */
   private def nalConcept(m: Model, value: String, scheme: String, rdfType: Resource): Resource =
     safeRes(m, value)
@@ -252,7 +252,7 @@ object MetadataWriter {
      * @param agent          The agent to emit.
      * @param extraTypes     Additional rdf:type values (e.g. the HDAB class).
      * @param requireContact Force a cv:contactPoint even when no page/email is known
-     *                       Publisher, HDAB and Custodian all take it at cardinality 1 in R7.
+     *                       Publisher, HDAB and Custodian all take it at cardinality 1 in R9.
      */
     def emit(agent: AgentDescription, extraTypes: Seq[Resource] = Seq.empty, requireContact: Boolean = false): Resource = {
       val key = agent.iri.map(_.trim).filter(_.nonEmpty).getOrElse("")
@@ -309,7 +309,7 @@ object MetadataWriter {
         if (id.contains("://")) node.addProperty(m.createProperty(OWL_NS + "sameAs"), safeRes(m, id))
       }
 
-      // Agents carry a CPOV contact only. R7 asks for no vCard contact on any agent
+      // Agents carry a CPOV contact only. R9 asks for no vCard contact on any agent
       if (agent.contactPoint.page.isDefined || agent.contactPoint.email.isDefined) {
         val cpovContact = m.createResource().addProperty(RDF.`type`, CPOV.ContactPoint)
         agent.contactPoint.email.foreach(e => cpovContact.addProperty(CPOV.email, m.createLiteral(e)))
@@ -839,7 +839,7 @@ object MetadataWriter {
             nalConcept(m, value, HealthDataEuNal.STANDARD_SCHEME, DCTerms.Standard))
         case None =>
           logger.warn("dct:conformsTo value '{}' has no HealthData@EU standard concept. It is emitted " +
-            "unchanged, and it will fail the R7 :ConformsToRestriction at sh:Violation severity.", c)
+            "unchanged, and it will fail the R9 :ConformsToRestriction at sh:Violation severity.", c)
           dataset.addProperty(DCTerms.conformsTo, safeRes(m, c).addProperty(RDF.`type`, DCTerms.Standard))
       }
     }
@@ -860,7 +860,7 @@ object MetadataWriter {
       usableCodingSystems.map(cs => cs -> HealthDataEuNal.codingSystem(cs)).partition(_._2.isDefined)
     if (unmappedCodingSystems.nonEmpty) {
       logger.warn("{} coding system(s) have no HealthData@EU concept. They are emitted unchanged, and " +
-        "each one will fail the R7 :HasCodingSystemRestriction at sh:Violation severity: {}",
+        "each one will fail the R9 :HasCodingSystemRestriction at sh:Violation severity: {}",
         unmappedCodingSystems.size, unmappedCodingSystems.map(_._1).mkString(", "))
     }
     val conformingCodingSystems = mappedCodingSystems.flatMap(_._2).distinct
@@ -995,7 +995,7 @@ object MetadataWriter {
       val info = stats.columnInfo.get(colName)
 
       col.addProperty(CSVW.name, m.createTypedLiteral(sanitizedName, XSDDatatype.XSDstring))
-      col.addProperty(CSVW.titles, m.createLiteral(info.map(_.title).filter(_.trim.nonEmpty).getOrElse(colName), "en"))
+      col.addProperty(CSVW.title, m.createLiteral(info.map(_.title).filter(_.trim.nonEmpty).getOrElse(colName), "en"))
       col.addProperty(DCTerms.description,
         m.createLiteral(stats.columnDescriptions.getOrElse(colName, s"Data values for $colName"), "en"))
 
@@ -1137,7 +1137,7 @@ object MetadataWriter {
         .addProperty(RDF.`type`, CSVW.Column)
 
       col.addProperty(CSVW.name, m.createTypedLiteral(f.name, XSDDatatype.XSDstring))
-      col.addProperty(CSVW.titles, m.createLiteral(f.title, "en"))
+      col.addProperty(CSVW.title, m.createLiteral(f.title, "en"))
       col.addProperty(CSVW.datatype, m.createTypedLiteral(f.datatype, XSDDatatype.XSDstring))
       f.description.foreach(d => col.addProperty(DCTerms.description, m.createLiteral(d, "en")))
       f.propertyUrl.filter(_.nonEmpty).foreach(p => col.addProperty(CSVW.propertyUrl, m.createResource(p)))
