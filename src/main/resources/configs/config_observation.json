@@ -4,13 +4,13 @@
       "id": "SRDC",
       "name": "SRDC Software Research & Development and Consultancy Corp.",
       "iri": "https://www.srdc.com.tr",
-      "type": "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/publisher-type/private-company",
+      "type": "https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/private-company",
       "contactPoint": {
         "page": "https://www.srdc.com.tr/contact/",
         "email": "info@srdc.com.tr"
       },
       "note": "SRDC maintains and publishes the STAGE metadata; it is provided without warranties of any kind.",
-      "trusted": true
+      "trustedHealthDataHolder": false
     }
   ],
   "catalog": {
@@ -67,11 +67,11 @@
         "spatial": [
           "http://publications.europa.eu/resource/authority/country/TUR"
         ],
-        "healthCategory": "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/healthcategories/EHRS",
+        "healthCategory": "https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/EHRS",
         "datasetType": "http://publications.europa.eu/resource/authority/dataset-type/RELEASE",
         "applicableLegislation": "http://data.europa.eu/eli/reg/2025/327/oj",
         "accessRights": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
-        "healthTheme": "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-theme/LIFECOURSE_HEALTH",
+        "healthTheme": "https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/LIFECOURSE_HEALTH",
         "frequency": "http://publications.europa.eu/resource/authority/frequency/BIMONTHLY",
         "numRecords": 2000,
         "maxAge": 20,
@@ -125,9 +125,9 @@
         "temporalResolution": "P1Y",
         "versionNotes": null,
         "wasGeneratedBy": [
-          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/EHEALTH_APPLICATION",
-          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/OBSERVATIONAL_DATA",
-          "https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/health-activity/SURVEILLANCE"
+          "https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity/EHEALTH_APPLICATION",
+          "https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity/OBSERVATIONAL_DATA",
+          "https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity/SURVEILLANCE"
         ],
         "purpose": "The data are processed to support clinical research, FHIR-based interoperability, and population-level health analysis.",
         "legalBasis": "Processing is carried out for scientific research in the public interest under Article 9(2)(j) GDPR, and for secondary use of electronic health data under the European Health Data Space Regulation, on the basis of the STAGE project's ethical approval and data sharing agreements.",
